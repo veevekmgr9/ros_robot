@@ -1,0 +1,14 @@
+<launch>
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find com760cw2_group11)/worlds/delivery_world.world"/>
+  </include>
+
+  <param name="robot_description" textfile="$(find com760cw2_group11)/urdf/group11Bot.urdf" />
+  <!-- <node name="rviz" pkg="rviz" type="rviz" args="-d $(find com760cw2_group11)/rviz/urdf.rviz" required="true" /> -->
+ 
+  <node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model" args="-param robot_description -urdf -model group11Bot -z 0.1" />
+
+  <node name="bug2_controller" pkg="com760cw2_group11" type="bug2_node.py" output="screen" />
+  <node name="go_to_point_node" pkg="com760cw2_group11" type="GoToPoint.py" output="screen" />
+  <node name="follow_wall" pkg="com760cw2_group11" type="FollowWall.py" output="screen" />
+</launch>

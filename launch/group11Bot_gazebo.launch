@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+	<include file="$(find gazebo_ros)/launch/empty_world.launch">
+		<arg name="use_sim_time" value="true"/>
+		<arg name="gui" value="true"/>
+		<arg name="paused" value="false"/>
+	</include>
+
+  	<node name="spawn_group11Bot" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-file $(find com760cw2_group11)/urdf/group11Bot.urdf -urdf -model group11Bot -x 0 -y 0 -z 0.1"/>
+	<node name="group11_bug2_delivery_robot"
+      pkg="com760cw2_group11"
+      type="bug2_delivery_robot.py"
+      output="screen"/>
+</launch>

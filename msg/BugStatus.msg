@@ -1,0 +1,8 @@
+Header header
+string state
+float64 dist_to_goal
+float64 min_obstacle_dist
+float64 dist_to_mline
+int32 wall_follow_count
+float64 path_length
+geometry_msgs/Point robot_position

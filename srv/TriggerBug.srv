@@ -1,0 +1,6 @@
+string command
+float64 goal_x
+float64 goal_y
+---
+bool success
+string message

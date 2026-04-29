@@ -1,0 +1,386 @@
+<?xml version="1.0"?>
+<robot name="group11Bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ═══════════════════════════════════
+       PROPERTIES
+  ═══════════════════════════════════ -->
+  <xacro:property name="PI"         value="3.14159265"/>
+
+  <!-- Chassis -->
+  <xacro:property name="base_l"     value="0.45"/>
+  <xacro:property name="base_w"     value="0.32"/>
+  <xacro:property name="base_h"     value="0.12"/>
+  <xacro:property name="base_mass"  value="4.0"/>
+  <xacro:property name="base_z"     value="0.10"/>
+
+  <!-- Cargo box -->
+  <xacro:property name="cargo_l"    value="0.28"/>
+  <xacro:property name="cargo_w"    value="0.22"/>
+  <xacro:property name="cargo_h"    value="0.22"/>
+
+  <!-- Wheels -->
+  <xacro:property name="wheel_r"    value="0.055"/>
+  <xacro:property name="wheel_w"    value="0.035"/>
+  <xacro:property name="wheel_mass" value="0.3"/>
+  <xacro:property name="wheel_sep"  value="0.185"/>
+  <xacro:property name="wheel_xf"   value="0.14"/>
+  <xacro:property name="wheel_xr"   value="-0.14"/>
+
+  <!-- LIDAR -->
+  <xacro:property name="lidar_r"    value="0.04"/>
+  <xacro:property name="lidar_h"    value="0.05"/>
+
+  <!-- ═══════════════════════════════════
+       MATERIALS
+  ═══════════════════════════════════ -->
+  <material name="chassis_col">
+    <color rgba="0.15 0.15 0.15 1"/>
+  </material>
+  <material name="cargo_col">
+    <color rgba="0.95 0.95 0.10 1"/>
+  </material>
+  <material name="wheel_col">
+    <color rgba="0.08 0.08 0.08 1"/>
+  </material>
+  <material name="lidar_col">
+    <color rgba="0.10 0.50 0.90 1"/>
+  </material>
+  <material name="trim_col">
+    <color rgba="0.90 0.30 0.05 1"/>
+  </material>
+  <material name="white">
+    <color rgba="1.00 1.00 1.00 1"/>
+  </material>
+
+  <!-- ═══════════════════════════════════
+       INERTIA MACROS
+  ═══════════════════════════════════ -->
+  <xacro:macro name="box_inertia" params="m l w h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${m*(w*w+h*h)/12}" ixy="0" ixz="0"
+        iyy="${m*(l*l+h*h)/12}" iyz="0"
+        izz="${m*(l*l+w*w)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="cyl_inertia" params="m r h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0"
+        iyy="${m*(3*r*r+h*h)/12}" iyz="0"
+        izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ═══════════════════════════════════
+       WHEEL MACRO
+  ═══════════════════════════════════ -->
+  <xacro:macro name="wheel" params="name x_off y_off">
+    <link name="wheel_${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_r}" length="${wheel_w}"/>
+        </geometry>
+        <material name="wheel_col"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_r}" length="${wheel_w}"/>
+        </geometry>
+      </collision>
+      <xacro:cyl_inertia
+        m="${wheel_mass}" r="${wheel_r}" h="${wheel_w}"/>
+    </link>
+
+    <joint name="joint_${name}" type="continuous">
+      <parent link="base_link"/>
+      <child  link="wheel_${name}"/>
+      <origin
+        xyz="${x_off} ${y_off} ${-base_h/2+wheel_r-0.01}"
+        rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.1"/>
+    </joint>
+
+    <gazebo reference="wheel_${name}">
+      <mu1>1.5</mu1>
+      <mu2>1.5</mu2>
+      <kp>500000</kp>
+      <kd>10</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>0.1</maxVel>
+      <material>Gazebo/DarkGrey</material>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- ═══════════════════════════════════
+       BASE FOOTPRINT
+  ═══════════════════════════════════ -->
+  <link name="base_footprint"/>
+
+  <joint name="footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${base_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ═══════════════════════════════════
+       CHASSIS
+  ═══════════════════════════════════ -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${base_l} ${base_w} ${base_h}"/>
+      </geometry>
+      <material name="chassis_col"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${base_l} ${base_w} ${base_h}"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertia
+      m="${base_mass}"
+      l="${base_l}"
+      w="${base_w}"
+      h="${base_h}"/>
+  </link>
+
+  <!-- Orange front trim -->
+  <link name="front_trim">
+    <visual>
+      <geometry>
+        <box size="0.01 ${base_w} ${base_h*0.6}"/>
+      </geometry>
+      <material name="trim_col"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.01 ${base_w} ${base_h*0.6}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0"
+               izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="front_trim_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="front_trim"/>
+    <origin xyz="${base_l/2} 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ═══════════════════════════════════
+       CARGO BOX
+  ═══════════════════════════════════ -->
+  <link name="cargo_pole">
+    <visual>
+      <geometry><box size="0.04 0.04 0.10"/></geometry>
+      <material name="chassis_col"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.04 0.04 0.10"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0"
+               iyy="0.0002" iyz="0"
+               izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="cargo_pole_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="cargo_pole"/>
+    <origin xyz="-0.02 0 ${base_h/2+0.05}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cargo_box">
+    <visual>
+      <geometry>
+        <box size="${cargo_l} ${cargo_w} ${cargo_h}"/>
+      </geometry>
+      <material name="cargo_col"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${cargo_l} ${cargo_w} ${cargo_h}"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertia
+      m="1.5"
+      l="${cargo_l}"
+      w="${cargo_w}"
+      h="${cargo_h}"/>
+  </link>
+
+  <joint name="cargo_joint" type="fixed">
+    <parent link="cargo_pole"/>
+    <child  link="cargo_box"/>
+    <origin xyz="0 0 ${0.05+cargo_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- White label on cargo front -->
+  <link name="cargo_label">
+    <visual>
+      <geometry><box size="0.01 0.15 0.06"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.01 0.15 0.06"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0"
+               izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="label_joint" type="fixed">
+    <parent link="cargo_box"/>
+    <child  link="cargo_label"/>
+    <origin xyz="${cargo_l/2} 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ═══════════════════════════════════
+       4 WHEELS
+  ═══════════════════════════════════ -->
+  <xacro:wheel name="FL"
+    x_off="${wheel_xf}" y_off="${wheel_sep}"/>
+  <xacro:wheel name="FR"
+    x_off="${wheel_xf}" y_off="${-wheel_sep}"/>
+  <xacro:wheel name="RL"
+    x_off="${wheel_xr}" y_off="${wheel_sep}"/>
+  <xacro:wheel name="RR"
+    x_off="${wheel_xr}" y_off="${-wheel_sep}"/>
+
+  <!-- ═══════════════════════════════════
+       LIDAR MOUNT + SENSOR
+  ═══════════════════════════════════ -->
+  <link name="lidar_mount">
+    <visual>
+      <geometry><box size="0.06 0.06 0.04"/></geometry>
+      <material name="chassis_col"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.06 0.06 0.04"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0"
+               izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="lidar_mount"/>
+    <origin xyz="0.14 0 ${base_h/2+0.02}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="laser_link">
+    <visual>
+      <geometry>
+        <cylinder radius="${lidar_r}" length="${lidar_h}"/>
+      </geometry>
+      <material name="lidar_col"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${lidar_r}" length="${lidar_h}"/>
+      </geometry>
+    </collision>
+    <xacro:cyl_inertia
+      m="0.08" r="${lidar_r}" h="${lidar_h}"/>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="lidar_mount"/>
+    <child  link="laser_link"/>
+    <origin xyz="0 0 ${lidar_h/2+0.02}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ═══════════════════════════════════
+       GAZEBO PLUGINS
+  ═══════════════════════════════════ -->
+
+  <!-- Differential drive -->
+  <gazebo>
+    <plugin name="diff_drive_controller"
+            filename="libgazebo_ros_diff_drive.so">
+      <alwaysOn>true</alwaysOn>
+      <updateRate>50</updateRate>
+      <leftJoint>joint_RL</leftJoint>
+      <rightJoint>joint_RR</rightJoint>
+      <wheelSeparation>${wheel_sep*2}</wheelSeparation>
+      <wheelDiameter>${wheel_r*2}</wheelDiameter>
+      <torque>10.0</torque>
+      <commandTopic>/group11Bot/cmd_vel</commandTopic>
+      <odometryTopic>/group11Bot/odom</odometryTopic>
+      <odometryFrame>odom</odometryFrame>
+      <robotBaseFrame>base_footprint</robotBaseFrame>
+      <publishWheelTF>false</publishWheelTF>
+      <publishWheelJointState>true</publishWheelJointState>
+      <legacyMode>false</legacyMode>
+    </plugin>
+  </gazebo>
+
+  <!-- 720-ray LIDAR -->
+  <gazebo reference="laser_link">
+    <material>Gazebo/Blue</material>
+    <sensor type="ray" name="group11Bot_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>true</visualize>
+      <update_rate>20</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.10</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </ray>
+      <plugin name="gazebo_ros_lidar"
+              filename="libgazebo_ros_laser.so">
+        <topicName>/group11Bot/laser/scan</topicName>
+        <frameName>laser_link</frameName>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Gazebo colours -->
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="cargo_box">
+    <material>Gazebo/Yellow</material>
+  </gazebo>
+  <gazebo reference="front_trim">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+
+</robot>

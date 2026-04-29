@@ -1,0 +1,230 @@
+<?xml version="1.0"?>
+<robot name="group11Bot">
+
+  <!-- ═══════════════ MATERIALS ═══════════════ -->
+  <material name="blue">
+    <color rgba="0.1 0.3 0.8 1"/>
+  </material>
+  <material name="dark_grey">
+    <color rgba="0.2 0.2 0.2 1"/>
+  </material>
+  <material name="black">
+    <color rgba="0 0 0 1"/>
+  </material>
+  <material name="red">
+    <color rgba="0.8 0.1 0.1 1"/>
+  </material>
+
+  <!-- ═══════════════ BASE ═══════════════ -->
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 0.04"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <geometry><box size="0.30 0.20 0.08"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.30 0.20 0.08"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="1.5"/>
+      <inertia ixx="0.005" ixy="0" ixz="0"
+               iyy="0.010" iyz="0"
+               izz="0.012"/>
+    </inertial>
+  </link>
+
+  <!-- ═══════════════ LEFT WHEEL ═══════════════ -->
+  <link name="wheel_left">
+    <visual>
+      <geometry><cylinder radius="0.04" length="0.025"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.04" length="0.025"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0"
+               izz="0.0002"/>
+    </inertial>
+  </link>
+
+  <joint name="joint_wheel_left" type="continuous">
+    <parent link="base_link"/>
+    <child  link="wheel_left"/>
+    <origin xyz="0.0 0.115 -0.025" rpy="-1.5707963 0 0"/>
+    <axis   xyz="0 0 1"/>
+  </joint>
+
+  <!-- ═══════════════ RIGHT WHEEL ═══════════════ -->
+  <link name="wheel_right">
+    <visual>
+      <geometry><cylinder radius="0.04" length="0.025"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.04" length="0.025"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0"
+               izz="0.0002"/>
+    </inertial>
+  </link>
+
+  <joint name="joint_wheel_right" type="continuous">
+    <parent link="base_link"/>
+    <child  link="wheel_right"/>
+    <origin xyz="0.0 -0.115 -0.025" rpy="-1.5707963 0 0"/>
+    <axis   xyz="0 0 1"/>
+  </joint>
+
+  <!-- ═══════════════ FRONT CASTER ═══════════════ -->
+  <link name="caster_front">
+    <visual>
+      <geometry><sphere radius="0.02"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0"
+               izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="joint_caster_front" type="fixed">
+    <parent link="base_link"/>
+    <child  link="caster_front"/>
+    <origin xyz="0.12 0 -0.04"/>
+  </joint>
+
+  <!-- ═══════════════ REAR CASTER ═══════════════ -->
+  <link name="caster_rear">
+    <visual>
+      <geometry><sphere radius="0.02"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0"
+               izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="joint_caster_rear" type="fixed">
+    <parent link="base_link"/>
+    <child  link="caster_rear"/>
+    <origin xyz="-0.12 0 -0.04"/>
+  </joint>
+
+  <!-- ═══════════════ LIDAR LINK ═══════════════ -->
+  <link name="laser_link">
+    <visual>
+      <geometry><cylinder radius="0.025" length="0.04"/></geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.025" length="0.04"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0"
+               izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="laser_link"/>
+    <origin xyz="0.0 0.0 0.06"/>
+  </joint>
+
+  <!-- ═══════════════ GAZEBO PLUGINS ═══════════════ -->
+
+  <!-- Differential drive -->
+  <gazebo>
+    <plugin name="differential_drive_controller"
+            filename="libgazebo_ros_diff_drive.so">
+      <alwaysOn>true</alwaysOn>
+      <updateRate>50</updateRate>
+      <leftJoint>joint_wheel_left</leftJoint>
+      <rightJoint>joint_wheel_right</rightJoint>
+      <wheelSeparation>0.23</wheelSeparation>
+      <wheelDiameter>0.08</wheelDiameter>
+      <torque>5</torque>
+      <commandTopic>/group11Bot/cmd_vel</commandTopic>
+      <odometryTopic>/group11Bot/odom</odometryTopic>
+      <odometryFrame>odom</odometryFrame>
+      <robotBaseFrame>base_footprint</robotBaseFrame>
+      <publishWheelTF>false</publishWheelTF>
+      <publishWheelJointState>true</publishWheelJointState>
+      <legacyMode>false</legacyMode>
+    </plugin>
+  </gazebo>
+
+  <!-- LIDAR — publishes to /group11Bot/laser/scan -->
+  <gazebo reference="laser_link">
+    <sensor type="ray" name="group11Bot_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>2.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="gazebo_ros_lidar" filename="libgazebo_ros_laser.so">
+        <topicName>/group11Bot/laser/scan</topicName>
+        <frameName>laser_link</frameName>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Wheel friction -->
+  <gazebo reference="wheel_left">
+    <mu1>1.0</mu1><mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="wheel_right">
+    <mu1>1.0</mu1><mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="caster_front">
+    <mu1>0.01</mu1><mu2>0.01</mu2>
+  </gazebo>
+  <gazebo reference="caster_rear">
+    <mu1>0.01</mu1><mu2>0.01</mu2>
+  </gazebo>
+
+</robot>

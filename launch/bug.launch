@@ -1,0 +1,87 @@
+<launch>
+
+  <!-- ═══════════════════════════════════
+       ARGUMENTS
+  ═══════════════════════════════════ -->
+  <!-- <include file="$(find gazebo_ros)/launch/empty_world.launch"> -->
+  <arg name="world"
+       default="$(find com760cw2_group11)/worlds/small_city.world"/>
+  <arg name="robot_x"   default="0.0"/>
+  <arg name="robot_y"   default="-12.0"/>
+  <arg name="robot_yaw" default="1.5707"/>
+  <arg name="gui"       default="true"/>
+  <arg name="rviz"      default="false"/>
+
+  <!-- ═══════════════════════════════════
+       GAZEBO
+  ═══════════════════════════════════ -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name"    value="$(arg world)"/>
+    <arg name="paused"        value="false"/>
+    <arg name="use_sim_time"  value="true"/>
+    <arg name="gui"           value="$(arg gui)"/>
+    <arg name="headless"      value="false"/>
+    <arg name="debug"         value="false"/>
+    <arg name="verbose"       value="false"/>
+  </include>
+
+  <!-- ═══════════════════════════════════
+       ROBOT DESCRIPTION FROM XACRO
+  ═══════════════════════════════════ -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro
+                  $(find com760cw2_group11)/urdf/group11Bot.xacro"/>
+
+  <!-- ═══════════════════════════════════
+       SPAWN ROBOT IN GAZEBO
+  ═══════════════════════════════════ -->
+  <node name="spawn_robot"
+        pkg="gazebo_ros"
+        type="spawn_model"
+        args="-urdf
+              -model group11Bot
+              -param robot_description
+              -x $(arg robot_x)
+              -y $(arg robot_y)
+              -z 0.1
+              -Y $(arg robot_yaw)"
+        output="screen"/>
+
+  <!-- ═══════════════════════════════════
+       ROBOT STATE PUBLISHER
+  ═══════════════════════════════════ -->
+  <node name="robot_state_publisher"
+        pkg="robot_state_publisher"
+        type="robot_state_publisher"
+        output="screen">
+    <param name="publish_frequency" value="50.0"/>
+  </node>
+
+  <!-- ═══════════════════════════════════
+       JOINT STATE PUBLISHER
+  ═══════════════════════════════════ -->
+  <node name="joint_state_publisher"
+        pkg="joint_state_publisher"
+        type="joint_state_publisher">
+    <param name="publish_frequency" value="50.0"/>
+  </node>
+
+  <!-- ═══════════════════════════════════
+       BUG2 NODE
+  ═══════════════════════════════════ -->
+  <node name="bug2_node"
+        pkg="com760cw2_group11"
+        type="Bug2.py"
+        output="screen"/>
+
+  <!-- ═══════════════════════════════════
+       OPTIONAL RVIZ
+  ═══════════════════════════════════ -->
+  <group if="$(arg rviz)">
+    <node name="rviz"
+          pkg="rviz"
+          type="rviz"
+          output="screen"/>
+  </group>
+
+</launch>
